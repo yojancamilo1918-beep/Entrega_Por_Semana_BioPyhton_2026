@@ -233,6 +233,75 @@
             color: #446688;
         }
 
+        /* Estilos para el visor de PDFs */
+        .pdf-container {
+            background: #f0f4fa;
+            border-radius: 28px;
+            padding: 20px;
+            margin-top: 20px;
+            height: 700px;
+            border: 2px solid #cddefa;
+        }
+        
+        .pdf-visor {
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 16px;
+            background: white;
+        }
+        
+        .pdf-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .btn-pdf {
+            background: #e3edfe;
+            border: 2px solid #b0caf5;
+            color: #113355;
+            padding: 15px 30px;
+            border-radius: 60px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 4px 10px rgba(0,30,70,0.1);
+            flex: 1;
+            max-width: 300px;
+            justify-content: center;
+        }
+        
+        .btn-pdf:hover {
+            background: #2770c9;
+            border-color: #2770c9;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(39,112,201,0.3);
+        }
+        
+        .btn-pdf.activo-pdf {
+            background: #1d4e8f;
+            border-color: #1d4e8f;
+            color: white;
+        }
+        
+        .pdf-info {
+            text-align: center;
+            margin: 20px 0 10px;
+            color: #446688;
+            font-size: 1rem;
+            padding: 10px;
+            background: #f0f7ff;
+            border-radius: 30px;
+        }
+
         /* segundo panel (oculto inicialmente) */
         .oculto {
             display: none;
@@ -242,6 +311,8 @@
         @media (max-width: 720px) {
             body { flex-direction: column; }
             .menu-lateral { width: 100%; border-radius: 0; }
+            .contenido-principal { padding: 15px; }
+            .pdf-container { height: 500px; }
         }
     </style>
 </head>
@@ -253,13 +324,15 @@
         </div>
 
         <div class="menu-items">
-            <button class="menu-item activo" id="btnComandos">
+            <button class="menu-item" id="btnComandos">
                 <i>⌨️</i> Comandos de clase
             </button>
             <button class="menu-item" id="btnProximos">
                 <i>🧬</i> Próximos temas
             </button>
-            <!-- podemos añadir más pestañas fácilmente -->
+            <button class="menu-item" id="btnEntregaViernes">
+                <i>📅</i> Entrega Viernes 27Feb2026
+            </button>
         </div>
 
         <div class="menu-footer">
@@ -274,8 +347,8 @@
             <div class="subtitulo">Yojan C. Vargas-Ramírez</div>
         </div>
 
-        <!-- PANEL DE COMANDOS (pestaña activa por defecto) -->
-        <div id="panelComandos" class="panel">
+        <!-- PANEL DE COMANDOS -->
+        <div id="panelComandos" class="panel oculto">
             <h3>⌨️ Comandos de clase</h3>
             <div class="comandos-grid">
                 <!-- print(.) -->
@@ -338,14 +411,13 @@
                     <div class="uso"><code>for variable in iterable:</code> (dos puntos y sangría).</div>
                     <div class="sugerencia"><i>🔑 sugerencia</i> Recorrer listas, cadenas, archivos. Ej: <code>for base in "ATCG": print(base)</code>.</div>
                 </div>
-                <!-- extra: array nativo mencionado? -->
             </div>
             <div class="footer-info">
                 ⚡ comandos vistos en clase hasta la fecha · Yojan C. Vargas-R.
             </div>
         </div>
 
-        <!-- PANEL SECUNDARIO (ejemplo segunda pestaña) oculto por defecto -->
+        <!-- PANEL PRÓXIMOS TEMAS -->
         <div id="panelProximos" class="panel oculto">
             <h3>🧬 Próximos temas del curso</h3>
             <div style="display: flex; flex-direction: column; gap: 24px;">
@@ -361,30 +433,72 @@
                 </div>
             </div>
         </div>
+
+        <!-- NUEVO PANEL: ENTREGA VIERNES 27 FEBRERO 2026 -->
+        <div id="panelEntregaViernes" class="panel oculto">
+            <h3>📅 Entrega Viernes 27 Febrero 2026</h3>
+            
+            <!-- Selector de PDFs -->
+            <div class="pdf-selector">
+                <button id="btnPDF1" class="btn-pdf activo-pdf">
+                    <span>📄</span> Método Po-Shen Loh
+                </button>
+                <button id="btnPDF2" class="btn-pdf">
+                    <span>📄</span> Condicionales Python
+                </button>
+            </div>
+            
+            <!-- Visor de PDFs -->
+            <div class="pdf-container">
+                <iframe id="pdfViewer" class="pdf-visor" src="Artículo_PoShenLoh.pdf"></iframe>
+            </div>
+            
+            <!-- Información del PDF actual -->
+            <div id="pdfInfo" class="pdf-info">
+                Mostrando: <strong>Artículo Po-Shen Loh</strong>
+            </div>
+        </div>
     </main>
 
     <script>
         (function() {
-            // Elementos del menú y paneles
+            // Elementos del menú principal
             const btnComandos = document.getElementById('btnComandos');
             const btnProximos = document.getElementById('btnProximos');
+            const btnEntregaViernes = document.getElementById('btnEntregaViernes');
             const panelComandos = document.getElementById('panelComandos');
             const panelProximos = document.getElementById('panelProximos');
-            const menuItems = [btnComandos, btnProximos];
-            const panels = [panelComandos, panelProximos];
+            const panelEntregaViernes = document.getElementById('panelEntregaViernes');
+            
+            // Elementos del visor de PDFs
+            const btnPDF1 = document.getElementById('btnPDF1');
+            const btnPDF2 = document.getElementById('btnPDF2');
+            const pdfViewer = document.getElementById('pdfViewer');
+            const pdfInfo = document.getElementById('pdfInfo');
+            
+            const menuItems = [btnComandos, btnProximos, btnEntregaViernes];
+            const panels = [panelComandos, panelProximos, panelEntregaViernes];
 
-            // Función para cambiar pestaña
+            // Función para cambiar pestaña principal
             function activarPanel(panelActivo, botonActivo) {
-                // ocultar todos los paneles y quitar clase activo
                 panels.forEach(p => p.classList.add('oculto'));
                 menuItems.forEach(b => b.classList.remove('activo'));
-
-                // mostrar el panel seleccionado y activar botón
+                
                 if (panelActivo) panelActivo.classList.remove('oculto');
                 if (botonActivo) botonActivo.classList.add('activo');
             }
 
-            // Eventos
+            // Función para cambiar PDF
+            function cambiarPDF(src, titulo, botonActivo) {
+                pdfViewer.src = src;
+                pdfInfo.innerHTML = `Mostrando: <strong>${titulo}</strong>`;
+                
+                // Actualizar botones activos
+                [btnPDF1, btnPDF2].forEach(b => b.classList.remove('activo-pdf'));
+                botonActivo.classList.add('activo-pdf');
+            }
+
+            // Eventos menú principal
             btnComandos.addEventListener('click', function() {
                 activarPanel(panelComandos, btnComandos);
             });
@@ -392,16 +506,26 @@
             btnProximos.addEventListener('click', function() {
                 activarPanel(panelProximos, btnProximos);
             });
+            
+            btnEntregaViernes.addEventListener('click', function() {
+                activarPanel(panelEntregaViernes, btnEntregaViernes);
+            });
 
-            // Asegurar estado inicial (por si acaso)
+            // Eventos selector de PDFs
+            btnPDF1.addEventListener('click', function() {
+                cambiarPDF('Artículo_PoShenLoh.pdf', 'Artículo Po-Shen Loh', btnPDF1);
+            });
+            
+            btnPDF2.addEventListener('click', function() {
+                cambiarPDF('Art_Condicionales_Python.pdf', 'Condicionales en Python', btnPDF2);
+            });
+
+            // Estado inicial: panel de comandos activo
             activarPanel(panelComandos, btnComandos);
-
-            // Detalle extra: Se puede navegar con teclado, pero no requerido.
-            // El subtítulo y título ya están fijos en el HTML.
+            
+            // Configurar PDF inicial (por si acaso)
+            cambiarPDF('Artículo_PoShenLoh.pdf', 'Artículo Po-Shen Loh', btnPDF1);
         })();
     </script>
-
-    <!-- pequeño detalle: que el nombre "Yojan C. Vargas-Ramírez" aparezca centrado 
-         ya se incluyó en .subtitulo.  -->
 </body>
 </html>
